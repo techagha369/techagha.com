@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TechAgha Property Management Software</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,Arial,sans-serif;background:#07050d;color:#fff}
+a{color:#c084fc}button,input,select,textarea{font:inherit}
+.top{background:#0d0a1a;border-bottom:1px solid #2a1b4d;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.logo{font-size:22px;font-weight:900}.logo span{color:#a855f7}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 58px)}
+.side{background:#0a0616;border-right:1px solid #2a1b4d;padding:18px 12px}
+.side button{display:block;width:100%;text-align:left;background:none;border:0;color:#ddd6fe;padding:11px 14px;border-radius:10px;cursor:pointer;margin-bottom:4px}
+.side button.on,.side button:hover{background:#4c1d95;color:#fff}
+.main{padding:26px;max-width:1250px;width:100%;margin:auto}
+h1{font-size:30px}h2{margin:22px 0 14px}.sub{color:#c4b5fd;margin:6px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:linear-gradient(160deg,#17102b,#0d0a1a);border:1px solid #3b2566;border-radius:16px;padding:20px}
+.stat b{font-size:30px;color:#c084fc;display:block}.stat small{color:#c4b5fd}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.thumb{height:130px;border-radius:12px;background:linear-gradient(135deg,#4c1d95,#a855f7);display:flex;align-items:center;justify-content:center;font-size:52px;margin-bottom:14px}
+.btn{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:0;padding:10px 20px;border-radius:999px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid #7c3aed}.btn.green{background:#16a34a}.btn.danger{background:#dc2626}.btn.small{padding:6px 14px;font-size:13px}
+input,select,textarea{width:100%;background:#120c22;border:1px solid #3b2566;color:#fff;border-radius:10px;padding:11px 13px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.toolbar input,.toolbar select{width:auto;margin:0;flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #2a1b4d;padding:10px;text-align:left;vertical-align:top}
+.tag{background:#2e1065;color:#d8b4fe;padding:2px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+.tag.green{background:#14532d;color:#bbf7d0}.tag.red{background:#7f1d1d;color:#fecaca}.tag.amber{background:#713f12;color:#fde68a}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.open{display:flex}
+.box{background:#120c22;border:1px solid #7c3aed;border-radius:18px;padding:26px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#16a34a;padding:13px 24px;border-radius:999px;font-weight:700;z-index:99;transition:.3s}.toast.show{transform:translateX(-50%)}
+.burger{display:none;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:none}.side.open{display:block}.stats,.grid{grid-template-columns:1fr 1fr}.burger{display:block}}
+@media(max-width:560px){.stats,.grid,.row{grid-template-columns:1fr}.main{padding:16px}}
+@media print{body{background:#fff;color:#000}.top,.side,.toolbar,.btn{display:none}.layout{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><div class="logo">Tech<span>Agha</span> Property</div>
+<div style="display:flex;gap:10px;align-items:center"><a href="https://techagha.com">← techagha.com</a><button class="burger" onclick="document.querySelector('.side').classList.toggle('open')">☰</button></div></div>
+<div class="layout"><nav class="side" id="side"></nav><main class="main" id="main"></main></div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div><div class="toast" id="toast"></div>
+<script>
+const money=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+const seed={
+properties:[
+ {name:'Demo: Gulshan Apartment 3B',area:'Gulshan-e-Iqbal, Karachi',type:'Apartment',beds:3,rent:65000,status:'Occupied',owner:'Demo Owner 1'},
+ {name:'Demo: DHA House',area:'DHA Phase 6, Karachi',type:'House',beds:4,rent:180000,status:'Vacant',owner:'Demo Owner 2'},
+ {name:'Demo: Clifton Flat 2A',area:'Clifton, Karachi',type:'Apartment',beds:2,rent:90000,status:'Occupied',owner:'Demo Owner 1'},
+ {name:'Demo: North Nazimabad Portion',area:'North Nazimabad, Karachi',type:'Portion',beds:3,rent:55000,status:'Vacant',owner:'Demo Owner 3'}],
+tenants:[
+ {name:'Demo Tenant A',phone:'0300-0000001',property:'Demo: Gulshan Apartment 3B',rent:65000,deposit:130000,status:'Active'},
+ {name:'Demo Tenant B',phone:'0300-0000002',property:'Demo: Clifton Flat 2A',rent:90000,deposit:180000,status:'Active'}],
+payments:[
+ {tenant:'Demo Tenant A',month:'2026-12',amount:65000,method:'Bank Transfer',date:'2026-12-05',status:'Paid'},
+ {tenant:'Demo Tenant B',month:'2026-12',amount:90000,method:'Cash',date:'2026-12-07',status:'Paid'},
+ {tenant:'Demo Tenant A',month:'2027-01',amount:65000,method:'—',date:'',status:'Due'}],
+leases:[
+ {tenant:'Demo Tenant A',property:'Demo: Gulshan Apartment 3B',start:'2026-07-01',end:'2027-06-30',rent:65000,status:'Active'},
+ {tenant:'Demo Tenant B',property:'Demo: Clifton Flat 2A',start:'2026-09-01',end:'2027-08-31',rent:90000,status:'Active'}],
+maintenance:[
+ {title:'Demo: Water motor repair',property:'Demo: Gulshan Apartment 3B',priority:'High',cost:8000,status:'Open'},
+ {title:'Demo: Paint touch-up',property:'Demo: DHA House',priority:'Low',cost:25000,status:'In Progress'}],
+expenses:[
+ {title:'Demo: Building maintenance',property:'Demo: Gulshan Apartment 3B',amount:12000,date:'2026-12-10',category:'Maintenance'},
+ {title:'Demo: Property tax',property:'Demo: Clifton Flat 2A',amount:30000,date:'2026-12-01',category:'Tax'}],
+owners:[
+ {name:'Demo Owner 1',phone:'0300-0000011',properties:2,bank:'Demo Bank',status:'Active'},
+ {name:'Demo Owner 2',phone:'0300-0000012',properties:1,bank:'Demo Bank',status:'Active'},
+ {name:'Demo Owner 3',phone:'0300-0000013',properties:1,bank:'Demo Bank',status:'Active'}],
+enquiries:[
+ {name:'Demo Enquiry',phone:'0300-0000021',property:'Demo: DHA House',type:'Viewing',date:'2026-12-22',status:'New'}]};
+let db;try{db=JSON.parse(localStorage.getItem('ta_property'))||seed}catch(e){db=seed}
+const save=()=>localStorage.setItem('ta_property',JSON.stringify(db));
+const modules={
+ properties:{label:'🏠 Properties',fields:[['name','Property name'],['area','Area / City'],['type','Type','select',['Apartment','House','Portion','Shop','Office']],['beds','Bedrooms','number'],['rent','Monthly rent Rs','number'],['status','Status','select',['Vacant','Occupied','Maintenance']],['owner','Owner name']]},
+ tenants:{label:'👥 Tenants',fields:[['name','Tenant name'],['phone','Phone / WhatsApp'],['property','Property'],['rent','Monthly rent Rs','number'],['deposit','Deposit Rs','number'],['status','Status','select',['Active','Notice','Moved Out']]]},
+ payments:{label:'💰 Rent & Payments',fields:[['tenant','Tenant'],['month','Month (YYYY-MM)'],['amount','Amount Rs','number'],['method','Method','select',['Cash','Bank Transfer','Online','—']],['date','Date','date'],['status','Status','select',['Paid','Due','Overdue','Partial']]]},
+ leases:{label:'📄 Leases',fields:[['tenant','Tenant'],['property','Property'],['start','Start date','date'],['end','End date','date'],['rent','Rent Rs','number'],['status','Status','select',['Active','Expiring','Ended','Renewed']]]},
+ maintenance:{label:'🔧 Maintenance',fields:[['title','Work title'],['property','Property'],['priority','Priority','select',['Low','Medium','High','Urgent']],['cost','Estimated cost Rs','number'],['status','Status','select',['Open','In Progress','Completed']]]},
+ expenses:{label:'🧾 Expenses',fields:[['title','Expense title'],['property','Property'],['amount','Amount Rs','number'],['date','Date','date'],['category','Category','select',['Maintenance','Tax','Utility','Salary','Other']]]},
+ owners:{label:'👤 Owners',fields:[['name','Owner name'],['phone','Phone'],['properties','Properties count','number'],['bank','Bank'],['status','Status','select',['Active','Inactive']]]},
+ enquiries:{label:'📩 Enquiries & Viewings',fields:[['name','Name'],['phone','Phone / WhatsApp'],['property','Property'],['type','Type','select',['Enquiry','Viewing','Application']],['date','Date','date'],['status','Status','select',['New','Contacted','Done','Closed']]]}};
+let view='dashboard';
+const nav=[['dashboard','📊 Dashboard'],['listings','🌐 Public Listings'],...Object.entries(modules).map(([k,m])=>[k,m.label]),['reports','📈 Reports & Owner Statement']];
+function renderNav(){document.getElementById('side').innerHTML=nav.map(n=>`<button class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</button>`).join('')+
+ `<button onclick="resetDemo()">↺ Reset Demo Data</button>`}
+function go(v){view=v;document.querySelector('.side').classList.remove('open');render()}
+function tag(s){const c=['Paid','Active','Occupied','Completed','Done'].includes(s)?'green':['Overdue','Urgent','High'].includes(s)?'red':['Due','Vacant','Open','New','Expiring'].includes(s)?'amber':'';return `<span class="tag ${c}">${esc(s)}</span>`}
+function render(){renderNav();const M=document.getElementById('main');
+ if(view==='dashboard'){const paid=db.payments.filter(p=>p.status==='Paid').reduce((a,p)=>a+ +p.amount,0),
+  due=db.payments.filter(p=>p.status!=='Paid').reduce((a,p)=>a+ +p.amount,0),
+  occ=db.properties.filter(p=>p.status==='Occupied').length;
+  M.innerHTML=`<h1>Property Management Dashboard</h1><p class="sub">Demo data ke sath tayyar hai — apna asal data har module mein Add karke dalen, demo delete kar dein.</p>
+  <div class="stats">
+  <div class="card stat"><b>${db.properties.length}</b><small>Total Properties</small></div>
+  <div class="card stat"><b>${occ}/${db.properties.length}</b><small>Occupied</small></div>
+  <div class="card stat"><b>${money(paid)}</b><small>Rent Collected</small></div>
+  <div class="card stat"><b>${money(due)}</b><small>Rent Due</small></div></div>
+  <h2>Quick Actions</h2><div class="toolbar">
+  <button class="btn" onclick="openForm('properties')">+ Add Property</button>
+  <button class="btn" onclick="openForm('tenants')">+ Add Tenant</button>
+  <button class="btn green" onclick="openForm('payments')">+ Collect Rent</button>
+  <button class="btn ghost" onclick="go('listings')">View Public Listings</button></div>
+  <h2>Open Maintenance</h2>${table('maintenance',db.maintenance.filter(m=>m.status!=='Completed'))}
+  <h2>Recent Payments</h2>${table('payments',db.payments.slice(0,5))}`;return}
+ if(view==='listings'){M.innerHTML=`<h1>🏠 Rental Listings</h1><p class="sub">Khali properties — search aur budget filter ke sath.</p>
+  <div class="toolbar"><input id="q" placeholder="Search area ya property..." oninput="renderListings()">
+  <select id="budget" onchange="renderListings()"><option value="0">Any budget</option><option value="60000">Under Rs 60,000</option><option value="100000">Under Rs 100,000</option><option value="200000">Under Rs 200,000</option></select></div>
+  <div class="grid" id="listingGrid"></div>`;renderListings();return}
+ if(view==='reports'){const paid=db.payments.filter(p=>p.status==='Paid').reduce((a,p)=>a+ +p.amount,0),
+  exp=db.expenses.reduce((a,e)=>a+ +e.amount,0);
+  M.innerHTML=`<h1>Reports & Owner Statement</h1><p class="sub">Rent collection, expenses aur owner ko dene wali raqam ka khulasa.</p>
+  <div class="stats"><div class="card stat"><b>${money(paid)}</b><small>Rent Collected</small></div>
+  <div class="card stat"><b>${money(exp)}</b><small>Total Expenses</small></div>
+  <div class="card stat"><b>${money(paid-exp)}</b><small>Net for Owners</small></div>
+  <div class="card stat"><b>${db.tenants.filter(t=>t.status==='Active').length}</b><small>Active Tenants</small></div></div>
+  <h2>Owner-wise Statement</h2><div class="card"><table><tr><th>Owner</th><th>Properties</th><th>Monthly Rent Potential</th></tr>
+  ${db.owners.map(o=>`<tr><td>${esc(o.name)}</td><td>${db.properties.filter(p=>p.owner===o.name).length}</td><td>${money(db.properties.filter(p=>p.owner===o.name).reduce((a,p)=>a+ +p.rent,0))}</td></tr>`).join('')}</table></div>
+  <div class="toolbar" style="margin-top:20px"><button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button></div>`;return}
+ const m=modules[view];
+ M.innerHTML=`<h1>${m.label}</h1><p class="sub">Add, edit aur delete — sab data isi browser mein save hota hai.</p>
+ <div class="toolbar"><input id="q" placeholder="Search..." oninput="renderRows()"><button class="btn" onclick="openForm('${view}')">+ Add New</button></div>
+ <div id="rows"></div>`;renderRows();}
+function table(key,rows){const m=modules[key];if(!rows.length)return '<p style="color:#c4b5fd">Koi record nahi.</p>';
+ return `<div class="card" style="overflow:auto"><table><tr>${m.fields.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr>
+ ${rows.map(r=>{const i=db[key].indexOf(r);return `<tr>${m.fields.map(f=>`<td>${f[0]==='status'||f[0]==='priority'?tag(r[f[0]]):(f[2]==='number'&&/rent|amount|cost|deposit/i.test(f[0])?money(r[f[0]]):esc(r[f[0]]))}</td>`).join('')}
+ <td style="white-space:nowrap">${key==='payments'?`<button class="btn small ghost" onclick="receipt(${i})">Receipt</button> `:''}<button class="btn small" onclick="openForm('${key}',${i})">Edit</button> <button class="btn small danger" onclick="del('${key}',${i})">Delete</button></td></tr>`}).join('')}</table></div>`}
+function renderRows(){const q=(document.getElementById('q')?.value||'').toLowerCase();
+ document.getElementById('rows').innerHTML=table(view,db[view].filter(r=>JSON.stringify(r).toLowerCase().includes(q)))}
+function renderListings(){const q=(document.getElementById('q')?.value||'').toLowerCase(),b=+document.getElementById('budget').value;
+ const list=db.properties.filter(p=>p.status==='Vacant'&&(!b||p.rent<=b)&&JSON.stringify(p).toLowerCase().includes(q));
+ document.getElementById('listingGrid').innerHTML=list.length?list.map(p=>`<div class="card"><div class="thumb">🏠</div>
+ <span class="tag green">Vacant</span><h3 style="margin:8px 0">${esc(p.name)}</h3><p style="color:#d8b4fe">📍 ${esc(p.area)}<br>${esc(p.type)} · ${esc(p.beds)} Bed</p>
+ <div style="font-size:22px;font-weight:800;color:#c084fc;margin:12px 0">${money(p.rent)}<small style="font-size:13px">/month</small></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" onclick="applyNow('${esc(p.name)}','Viewing')">Book Viewing</button>
+ <button class="btn small ghost" onclick="applyNow('${esc(p.name)}','Application')">Apply Now</button></div></div>`).join('')
+ :'<p style="color:#c4b5fd">Is filter mein koi khali property nahi.</p>'}
+function applyNow(prop,type){openModal(`<h3 style="margin-bottom:16px">${type} — ${esc(prop)}</h3>
+ <form onsubmit="submitEnquiry(event,'${esc(prop)}','${type}')"><input required id="eName" placeholder="Your name">
+ <input required id="ePhone" placeholder="WhatsApp number"><input type="date" id="eDate">
+ <button class="btn" style="width:100%">Submit</button></form>`)}
+function submitEnquiry(e,prop,type){e.preventDefault();db.enquiries.unshift({name:document.getElementById('eName').value,phone:document.getElementById('ePhone').value,property:prop,type,date:document.getElementById('eDate').value,status:'New'});
+ save();closeModal();toast('✅ '+type+' request mil gayi, hum rabta karenge')}
+function openModal(html){document.getElementById('modalBox').innerHTML=html+'<button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeModal()">Close</button>';document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function openForm(key,i){const m=modules[key],r=i!==undefined?db[key][i]:{};
+ openModal(`<h3 style="margin-bottom:16px">${i!==undefined?'Edit':'Add'} — ${m.label}</h3><form onsubmit="submitForm(event,'${key}',${i===undefined?'null':i})">
+ ${m.fields.map(f=>`<label style="color:#c4b5fd;font-size:13px">${f[1]}</label>`+(f[2]==='select'
+  ?`<select id="f_${f[0]}">${f[3].map(o=>`<option ${r[f[0]]===o?'selected':''}>${o}</option>`).join('')}</select>`
+  :`<input id="f_${f[0]}" type="${f[2]||'text'}" value="${esc(r[f[0]]??'')}" ${f[0]==='name'||f[0]==='title'||f[0]==='tenant'?'required':''}>`)).join('')}
+ <button class="btn" style="width:100%">Save</button></form>`)}
+function submitForm(e,key,i){e.preventDefault();const o={};modules[key].fields.forEach(f=>{let v=document.getElementById('f_'+f[0]).value;o[f[0]]=f[2]==='number'?+v:v});
+ if(i===null)db[key].unshift(o);else db[key][i]=o;save();closeModal();render();toast('✅ Save ho gaya')}
+function del(key,i){if(!confirm('Ye record delete kar dein?'))return;db[key].splice(i,1);save();render();toast('Delete ho gaya')}
+function receipt(i){const p=db.payments[i];openModal(`<div style="text-align:center"><div class="logo">Tech<span>Agha</span> Property</div>
+ <h3 style="margin:14px 0">Rent Receipt</h3></div><table>
+ <tr><td>Tenant</td><td><b>${esc(p.tenant)}</b></td></tr><tr><td>Month</td><td>${esc(p.month)}</td></tr>
+ <tr><td>Amount</td><td><b>${money(p.amount)}</b></td></tr><tr><td>Method</td><td>${esc(p.method)}</td></tr>
+ <tr><td>Date</td><td>${esc(p.date)}</td></tr><tr><td>Status</td><td>${tag(p.status)}</td></tr></table>
+ <button class="btn" style="width:100%;margin-top:16px" onclick="window.print()">🖨️ Print Receipt</button>`)}
+function resetDemo(){if(!confirm('Demo data wapas la dein? Aap ka dala hua data hat jayega.'))return;db=JSON.parse(JSON.stringify(seed));save();render();toast('Demo data reset ho gaya')}
+render();
+</script></body></html>

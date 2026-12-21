@@ -295,5 +295,6 @@ function addTesti(e){e.preventDefault();testi.unshift({n:$('ntName').value,t:$('
 renderServices();renderPortfolio();renderPricing();renderTesti();renderDash();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>$('menu').classList.remove('open')));
 $('bDate').min=new Date().toISOString().split('T')[0];
 </script></body></html>

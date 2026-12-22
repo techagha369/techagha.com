@@ -242,7 +242,7 @@ function switchAuth(e){e.preventDefault();authMode=authMode==='login'?'signup':'
  $('authSubmit').textContent=authMode==='login'?'Login':'Sign Up';
  $('authSwitch').textContent=authMode==='login'?'New client? Create account':'Already have account? Login';}
 $('authForm').addEventListener('submit',e=>{e.preventDefault();const email=$('aEmail').value.trim().toLowerCase(),pass=$('aPass').value;
- if(email==='admin@techagha.com'){if(pass!=='TechAgha@123'){toast('❌ Admin password ghalat hai');return}
+ if(email==='admin@techagha.com'){if(pass!=='Agha786'){toast('❌ Admin password ghalat hai');return}
   session={name:'Admin',email,role:'admin'};}
  else if(authMode==='signup'){if(users.find(u=>u.email===email)){toast('❌ Ye email pehle se registered hai, login karein');return}
   const u={name:$('aName').value||'Client',email,pass};users.push(u);save('users',users);session={name:u.name,email,role:'client'};}

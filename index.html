@@ -169,6 +169,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 const WA='923323663008';
 const seedServices=[["Graphic Design","🎨",3000],["Social Media Management","📣",15000],["Meta Ads","🎯",10000],["AI UGC Ads","🤳",5000],["AI Short Films","🎞️",20000],["Branding","✨",15000],["Printing Design","🖨️",3000],["Ebook Design","📖",8000],["2D Animation","🌀",10000],["3D Video","🧊",25000],["Shopify Store","🛍️",30000],["Shopify Theme Development","🎨",25000],["WordPress Website","📝",20000],["Web App","💻",60000],["Web Game","🎮",50000],["Chatbot","🤖",20000],["AI Calling Agent","📞",40000],["n8n Automation","⚙️",25000],["SaaS Product","☁️",150000],["Software Development","🛠️",80000]];
 const seedPortfolio=[
+ {t:"Facebook Page — Social Media Management",c:"Social Media",i:"📘",d:"Mera banaya hua Facebook page — social media management ka kaam.",u:"https://www.facebook.com/SportsHealthFitness"},
  {t:"Mr. Twelve Outlet App",c:"Web App",i:"🏪",d:"Instalment sales, stock aur profit management ka live demo system.",u:"https://codeaibc.commandercity.org/agha369/m12/"},
  {t:"Qist Ledger",c:"Web App",i:"📒",d:"Qist/installment hisaab kitab ka live demo.",u:"https://codeaibc.commandercity.org/agha369/qist-ledger/"},
  {t:"TechAgha Website",c:"Website",i:"🌐",d:"Yehi website — modern, fast aur mobile friendly.",u:"https://techagha.com/"},
@@ -187,7 +188,7 @@ function load(k,seed){try{const v=JSON.parse(localStorage.getItem('ta_'+k));retu
 function save(k,v){localStorage.setItem('ta_'+k,JSON.stringify(v))}
 let services=load('services',seedServices);
 if(!localStorage.getItem('ta_svc_v2')){seedServices.forEach(s=>{if(!services.find(x=>x[0]===s[0]))services.push(s)});save('services',services);localStorage.setItem('ta_svc_v2','1')}
-let portfolio=load('portfolio',seedPortfolio),pricing=load('pricing',seedPricing),
+let portfolio=load('portfolio',seedPortfolio);seedPortfolio.forEach(x=>{if(!portfolio.find(y=>y.u===x.u))portfolio.push(x)});,pricing=load('pricing',seedPricing),
 testi=load('testi',seedTesti),orders=load('orders',[]),users=load('users',[]),msgs=load('msgs',[]),news=load('news',[]);
 let session=load('session',null),authMode='login',filter='All';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

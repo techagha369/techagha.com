@@ -188,7 +188,7 @@ function load(k,seed){try{const v=JSON.parse(localStorage.getItem('ta_'+k));retu
 function save(k,v){localStorage.setItem('ta_'+k,JSON.stringify(v))}
 let services=load('services',seedServices);
 if(!localStorage.getItem('ta_svc_v2')){seedServices.forEach(s=>{if(!services.find(x=>x[0]===s[0]))services.push(s)});save('services',services);localStorage.setItem('ta_svc_v2','1')}
-let portfolio=load('portfolio',seedPortfolio);seedPortfolio.forEach(x=>{if(!portfolio.find(y=>y.u===x.u))portfolio.push(x)});,pricing=load('pricing',seedPricing),
+let portfolio=load('portfolio',seedPortfolio);seedPortfolio.forEach(x=>{if(!portfolio.find(y=>y.u===x.u))portfolio.push(x)});let pricing=load('pricing',seedPricing),
 testi=load('testi',seedTesti),orders=load('orders',[]),users=load('users',[]),msgs=load('msgs',[]),news=load('news',[]);
 let session=load('session',null),authMode='login',filter='All';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
